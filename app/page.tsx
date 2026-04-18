@@ -1,65 +1,223 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { BookOpen, Users } from 'lucide-react';
 
 export default function Home() {
+  const router = useRouter();
+  const [selectedRole, setSelectedRole] = useState<'student' | 'teacher' | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const demoCredentials = {
+    student: { email: 'student@test.com', password: '123456' },
+    teacher: { email: 'teacher@test.com', password: '123456' },
+  };
+
+  const handleLogin = () => {
+    if (!selectedRole) return;
+
+    const creds = demoCredentials[selectedRole];
+    if (email === creds.email && password === creds.password) {
+      // Store session in localStorage (simple demo)
+      localStorage.setItem(
+        'userSession',
+        JSON.stringify({
+          type: selectedRole,
+          email: email,
+          name: selectedRole === 'student' ? 'Student User' : 'Teacher User',
+        })
+      );
+
+      // Redirect based on role
+      if (selectedRole === 'student') {
+        router.push('/student/dashboard');
+      } else {
+        router.push('/teacher/dashboard');
+      }
+    } else {
+      alert('Invalid credentials. Please use the demo credentials shown.');
+    }
+  };
+
+  const fillDemoCredentials = () => {
+    if (!selectedRole) return;
+    const creds = demoCredentials[selectedRole];
+    setEmail(creds.email);
+    setPassword(creds.password);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
+      <div className="max-w-6xl w-full">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <BookOpen className="w-10 h-10 text-blue-600" />
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-800">ShikshaTrack AI</h1>
+          </div>
+          <p className="text-lg text-gray-600">Foundational Learning Tracker</p>
+          <p className="text-sm text-gray-500 mt-2">Identifying and addressing learning gaps in arithmetic</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Main Content */}
+        <div className="grid md:grid-cols-2 gap-8 mb-8">
+          {/* Student Login Card */}
+          <div
+            className={`rounded-2xl p-8 border-2 transition-all cursor-pointer ${
+              selectedRole === 'student'
+                ? 'bg-blue-50 border-blue-500 shadow-lg'
+                : 'bg-white border-gray-200 hover:border-blue-300 hover:shadow-md'
+            }`}
+            onClick={() => setSelectedRole('student')}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <div className="flex items-center gap-3 mb-6">
+              <div className="bg-blue-100 p-3 rounded-lg">
+                <Users className="w-6 h-6 text-blue-600" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-800">Student Login</h2>
+            </div>
+
+            {selectedRole === 'student' && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="student@test.com"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fillDemoCredentials();
+                  }}
+                  className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm mb-2"
+                >
+                  Use Demo Credentials
+                </button>
+              </div>
+            )}
+
+            {selectedRole !== 'student' && (
+              <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                <p className="text-sm font-medium text-gray-700 mb-2">Demo Credentials:</p>
+                <p className="text-sm text-gray-600">
+                  <span className="font-semibold">Email:</span> student@test.com
+                </p>
+                <p className="text-sm text-gray-600">
+                  <span className="font-semibold">Password:</span> 123456
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Teacher Login Card */}
+          <div
+            className={`rounded-2xl p-8 border-2 transition-all cursor-pointer ${
+              selectedRole === 'teacher'
+                ? 'bg-green-50 border-green-500 shadow-lg'
+                : 'bg-white border-gray-200 hover:border-green-300 hover:shadow-md'
+            }`}
+            onClick={() => setSelectedRole('teacher')}
           >
-            Documentation
-          </a>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="bg-green-100 p-3 rounded-lg">
+                <Users className="w-6 h-6 text-green-600" />
+              </div>
+              <h2 className="text-2xl font-bold text-gray-800">Teacher Login</h2>
+            </div>
+
+            {selectedRole === 'teacher' && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="teacher@test.com"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fillDemoCredentials();
+                  }}
+                  className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm mb-2"
+                >
+                  Use Demo Credentials
+                </button>
+              </div>
+            )}
+
+            {selectedRole !== 'teacher' && (
+              <div className="bg-green-50 rounded-lg p-4 border border-green-200">
+                <p className="text-sm font-medium text-gray-700 mb-2">Demo Credentials:</p>
+                <p className="text-sm text-gray-600">
+                  <span className="font-semibold">Email:</span> teacher@test.com
+                </p>
+                <p className="text-sm text-gray-600">
+                  <span className="font-semibold">Password:</span> 123456
+                </p>
+              </div>
+            )}
+          </div>
         </div>
-      </main>
+
+        {/* Login Button */}
+        {selectedRole && (
+          <div className="flex gap-4 justify-center">
+            <button
+              onClick={handleLogin}
+              disabled={!email || !password}
+              className="px-8 py-3 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400 transition-colors"
+            >
+              Login
+            </button>
+            <button
+              onClick={() => {
+                setSelectedRole(null);
+                setEmail('');
+                setPassword('');
+              }}
+              className="px-8 py-3 bg-gray-300 text-gray-800 rounded-lg font-bold hover:bg-gray-400 transition-colors"
+            >
+              Clear
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
+
